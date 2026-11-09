@@ -12,4 +12,11 @@ data class Kana(
     override val script: Script,
     val category: String,
     val group: String,
-) : JapaneseCharacter
+) : JapaneseCharacter {
+
+    /** [group] shown to the user, in French: "line_K" → "ligne K", "line_W_and_N" → "ligne W et N". */
+    val groupLabel: String
+        get() {
+            return group.replace("line_", "ligne_").replace("_and_", "_et_").replace('_', ' ')
+        }
+}

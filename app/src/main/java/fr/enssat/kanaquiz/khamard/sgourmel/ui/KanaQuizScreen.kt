@@ -111,16 +111,16 @@ fun KanaQuizScreen(modifier: Modifier = Modifier) {
                     CircularProgressIndicator()
                     if (selectedScript == Script.KANJI) {
                         Spacer(Modifier.height(8.dp))
-                        Text("Downloading kanji…")
+                        Text("Téléchargement des kanji…")
                     }
                 }
             }
 
             is LoadState.Failed -> Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Could not load kanji: ${state.message}", textAlign = TextAlign.Center)
+                    Text("Impossible de charger les kanji : ${state.message}", textAlign = TextAlign.Center)
                     Spacer(Modifier.height(8.dp))
-                    Button(onClick = { kanjiAttempt++ }) { Text("Retry") }
+                    Button(onClick = { kanjiAttempt++ }) { Text("Réessayer") }
                 }
             }
 
@@ -147,7 +147,7 @@ private fun CharacterBrowser(
     var index by rememberSaveable(script) { mutableIntStateOf(0) }
 
     if (characters.isEmpty()) {
-        Text("No characters for this script.", modifier = modifier)
+        Text("Aucun caractère pour cette écriture.", modifier = modifier)
         return
     }
     val safeIndex = index.coerceIn(characters.indices)
@@ -180,11 +180,11 @@ private fun CharacterBrowser(
             OutlinedButton(
                 onClick = { index = (safeIndex - 1 + characters.size) % characters.size },
                 modifier = Modifier.weight(1f),
-            ) { Text("Previous") }
+            ) { Text("Précédent") }
             Button(
                 onClick = { index = (safeIndex + 1) % characters.size },
                 modifier = Modifier.weight(1f),
-            ) { Text("Next") }
+            ) { Text("Suivant") }
         }
     }
 }
@@ -205,7 +205,7 @@ private fun ScriptSelector(selected: Script, onSelect: (Script) -> Unit) {
 
 /** Which kanji readings are displayed and spoken. */
 private enum class ReadingFilter(val label: String, val types: List<ReadingType>) {
-    ALL("All", listOf(ReadingType.ON, ReadingType.KUN)),
+    ALL("Toutes", listOf(ReadingType.ON, ReadingType.KUN)),
     ON("On'yomi", listOf(ReadingType.ON)),
     KUN("Kun'yomi", listOf(ReadingType.KUN)),
 }
@@ -233,7 +233,7 @@ private fun CharacterDetails(character: JapaneseCharacter, readingFilter: Readin
             Text(character.romaji, style = MaterialTheme.typography.headlineLarge)
             Spacer(Modifier.height(8.dp))
             Text(
-                character.group.replace('_', ' '),
+                character.groupLabel,
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -285,31 +285,32 @@ private fun speechText(character: JapaneseCharacter, filter: ReadingFilter): Str
     is Kanji -> filter.types.flatMap { character.shownReadings(it) }.joinToString("、") { it.hiragana }
 }
 
+/** Also used by the quiz screen. */
 @Composable
-private fun SpeakButton(speaker: JapaneseSpeaker, text: String) {
+fun SpeakButton(speaker: JapaneseSpeaker, text: String) {
     val context = LocalContext.current
     when (speaker.status) {
         JapaneseSpeaker.Status.INITIALIZING ->
-            OutlinedButton(onClick = {}, enabled = false) { Text("Loading voice…") }
+            OutlinedButton(onClick = {}, enabled = false) { Text("Chargement de la voix…") }
 
         JapaneseSpeaker.Status.READY ->
             FilledTonalButton(onClick = { speaker.speak(text) }, enabled = text.isNotEmpty()) {
-                Text(if (speaker.isNextSlow(text)) "🔊 Listen slowly" else "🔊 Listen")
+                Text(if (speaker.isNextSlow(text)) "Écouter lentement" else "Écouter")
             }
 
         // speak() checks the language again, so Listen works as soon as the voice is installed.
         JapaneseSpeaker.Status.LANGUAGE_MISSING -> Row(verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(onClick = { speaker.speak(text) }) { Text("🔊 Listen") }
+            OutlinedButton(onClick = { speaker.speak(text) }) { Text("Écouter") }
             TextButton(onClick = {
                 try {
                     context.startActivity(Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA))
                 } catch (e: ActivityNotFoundException) {
                     // No TTS engine on this phone offers to install voice data.
                 }
-            }) { Text("Install Japanese voice") }
+            }) { Text("Installer la voix japonaise") }
         }
 
         JapaneseSpeaker.Status.ERROR ->
-            Text("Text to speech is not available on this device", color = MaterialTheme.colorScheme.error)
+            Text("La synthèse vocale n'est pas disponible sur cet appareil", color = MaterialTheme.colorScheme.error)
     }
 }

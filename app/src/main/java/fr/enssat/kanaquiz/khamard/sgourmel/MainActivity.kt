@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
-import fr.enssat.kanaquiz.khamard.sgourmel.ui.KanaQuizScreen
+import fr.enssat.kanaquiz.khamard.sgourmel.ui.KanaQuizApp
 import fr.enssat.kanaquiz.khamard.sgourmel.ui.theme.KanaQuizTheme
 
 class MainActivity : ComponentActivity() {
@@ -18,7 +18,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             KanaQuizTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    KanaQuizScreen(modifier = Modifier.padding(innerPadding))
+                    KanaQuizApp(modifier = Modifier.padding(innerPadding))
                 }
             }
         }
