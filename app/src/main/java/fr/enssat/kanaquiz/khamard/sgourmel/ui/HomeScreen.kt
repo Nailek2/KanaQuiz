@@ -27,6 +27,8 @@ fun HomeScreen(
     onBrowseClick: () -> Unit,
     onNewQuizClick: () -> Unit,
     onGradeClick: () -> Unit,
+    onBattleClick: () -> Unit,
+    onRemoteBattleClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -67,6 +69,12 @@ fun HomeScreen(
 
         Button(onClick = onNewQuizClick, modifier = Modifier.fillMaxWidth()) {
             Text("Nouveau quiz")
+        }
+        Button(onClick = onBattleClick, modifier = Modifier.fillMaxWidth()) {
+            Text("Mode battle")
+        }
+        Button(onClick = onRemoteBattleClick, modifier = Modifier.fillMaxWidth()) {
+            Text("Battle en ligne")
         }
         OutlinedButton(onClick = onBrowseClick, modifier = Modifier.fillMaxWidth()) {
             Text("Apprendre les caractères")

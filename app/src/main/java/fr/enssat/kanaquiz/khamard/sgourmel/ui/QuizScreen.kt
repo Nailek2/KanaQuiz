@@ -111,7 +111,7 @@ fun QuizScreen(
 
 /** One symbol per question: ✓ correct, ✗ incorrect, • not answered yet. */
 @Composable
-private fun ResultsRow(answers: List<AnswerState>) {
+fun ResultsRow(answers: List<AnswerState>) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (state in answers) {
             when (state) {
@@ -131,18 +131,22 @@ private fun ResultsRow(answers: List<AnswerState>) {
     }
 }
 
+/** [compact]: smaller character and answers in a 2 x 2 grid, for the half screen of a battle. */
 @Composable
-private fun QuestionContent(
+fun QuestionContent(
     question: Question,
     settings: QuizSettings,
     speaker: JapaneseSpeaker?,
     onChoiceClick: (Int) -> Unit,
+    compact: Boolean = false,
 ) {
     // A Japanese character is shown bigger than a romaji, a meaning or a reading.
     val promptIsCharacter = givesCharacter(settings.questionType)
     val choicesAreCharacters = !promptIsCharacter
 
-    if (promptIsCharacter) {
+    if (promptIsCharacter && compact) {
+        Text(question.prompt, fontSize = 64.sp)
+    } else if (promptIsCharacter) {
         Text(question.prompt, fontSize = 96.sp)
     } else {
         Text(
@@ -167,21 +171,55 @@ private fun QuestionContent(
         SpeakButton(speaker = speaker, text = question.speechText)
     }
 
-    Spacer(Modifier.height(24.dp))
-    for ((index, choice) in question.choices.withIndex()) {
-        OutlinedButton(
-            onClick = {
-                onChoiceClick(index)
-            },
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            if (choicesAreCharacters) {
-                Text(choice, fontSize = 32.sp)
-            } else {
-                Text(choice, textAlign = TextAlign.Center)
-            }
-        }
+    if (compact) {
         Spacer(Modifier.height(8.dp))
+        for (rowStart in question.choices.indices step 2) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                for (index in rowStart until minOf(rowStart + 2, question.choices.size)) {
+                    ChoiceButton(
+                        choice = question.choices[index],
+                        isCharacter = choicesAreCharacters,
+                        onClick = {
+                            onChoiceClick(index)
+                        },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+        }
+    } else {
+        Spacer(Modifier.height(24.dp))
+        for ((index, choice) in question.choices.withIndex()) {
+            ChoiceButton(
+                choice = choice,
+                isCharacter = choicesAreCharacters,
+                onClick = {
+                    onChoiceClick(index)
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Spacer(Modifier.height(8.dp))
+        }
+    }
+}
+
+@Composable
+private fun ChoiceButton(
+    choice: String,
+    isCharacter: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedButton(onClick = onClick, modifier = modifier) {
+        if (isCharacter) {
+            Text(choice, fontSize = 32.sp)
+        } else {
+            Text(choice, textAlign = TextAlign.Center)
+        }
     }
 }
 

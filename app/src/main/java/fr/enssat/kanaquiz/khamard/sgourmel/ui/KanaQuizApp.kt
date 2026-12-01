@@ -23,16 +23,35 @@ private object Routes {
     const val BROWSE = "browse"
     const val QUIZ_SETTINGS = "quiz_settings"
     const val PROGRESS = "progress"
+    const val BATTLE_SETTINGS = "battle_settings"
+    const val REMOTE_BATTLE = "remote_battle"
 
     /** The quiz settings are given to the quiz screen as route arguments. */
     const val QUIZ = "quiz/{script}/{questionType}/{grade}/{withHelp}/{withSpeech}"
+    const val BATTLE = "battle/{script}/{questionType}/{grade}/{withHelp}/{withSpeech}"
 
     /** Fills the arguments of [QUIZ], e.g. "quiz/KANJI/CHARACTER_TO_MEANING/3/true/false". */
     fun quiz(settings: QuizSettings): String {
-        return "quiz/${settings.script.name}/${settings.questionType.name}/${settings.grade}" +
+        return "quiz/" + settingsPath(settings)
+    }
+
+    fun battle(settings: QuizSettings): String {
+        return "battle/" + settingsPath(settings)
+    }
+
+    private fun settingsPath(settings: QuizSettings): String {
+        return "${settings.script.name}/${settings.questionType.name}/${settings.grade}" +
             "/${settings.withHelp}/${settings.withSpeech}"
     }
 }
+
+private val settingsArguments = listOf(
+    navArgument("script") { type = NavType.StringType },
+    navArgument("questionType") { type = NavType.StringType },
+    navArgument("grade") { type = NavType.IntType },
+    navArgument("withHelp") { type = NavType.BoolType },
+    navArgument("withSpeech") { type = NavType.BoolType },
+)
 
 /** Reads back the settings written in the route by [Routes.quiz]. */
 private fun quizSettingsFrom(arguments: Bundle?): QuizSettings {
@@ -87,6 +106,20 @@ fun KanaQuizApp(modifier: Modifier = Modifier) {
                     onGradeClick = {
                         navController.navigate(Routes.PROGRESS)
                     },
+                    onBattleClick = {
+                        navController.navigate(Routes.BATTLE_SETTINGS)
+                    },
+                    onRemoteBattleClick = {
+                        navController.navigate(Routes.REMOTE_BATTLE)
+                    },
+                )
+            }
+
+            composable(Routes.REMOTE_BATTLE) {
+                RemoteBattleScreen(
+                    onHomeClick = {
+                        navController.popBackStack(Routes.HOME, inclusive = false)
+                    },
                 )
             }
 
@@ -107,16 +140,28 @@ fun KanaQuizApp(modifier: Modifier = Modifier) {
                 )
             }
 
-            composable(
-                route = Routes.QUIZ,
-                arguments = listOf(
-                    navArgument("script") { type = NavType.StringType },
-                    navArgument("questionType") { type = NavType.StringType },
-                    navArgument("grade") { type = NavType.IntType },
-                    navArgument("withHelp") { type = NavType.BoolType },
-                    navArgument("withSpeech") { type = NavType.BoolType },
-                ),
-            ) { backStackEntry ->
+            // Same settings screen as the quiz, but Start opens a battle.
+            composable(Routes.BATTLE_SETTINGS) {
+                QuizSettingsScreen(
+                    onStartClick = { settings ->
+                        navController.navigate(Routes.battle(settings))
+                    },
+                )
+            }
+
+            composable(route = Routes.BATTLE, arguments = settingsArguments) { backStackEntry ->
+                BattleScreen(
+                    settings = quizSettingsFrom(backStackEntry.arguments),
+                    onHomeClick = {
+                        navController.popBackStack(Routes.HOME, inclusive = false)
+                    },
+                    onNewBattleClick = {
+                        navController.popBackStack()
+                    },
+                )
+            }
+
+            composable(route = Routes.QUIZ, arguments = settingsArguments) { backStackEntry ->
                 QuizScreen(
                     settings = quizSettingsFrom(backStackEntry.arguments),
                     onHomeClick = {
