@@ -107,7 +107,7 @@ private fun PlayingContent(remoteViewModel: RemoteBattleViewModel) {
     Text("Question ${remoteViewModel.questionNumber + 1} / ${remoteViewModel.amount}")
     Spacer(Modifier.height(16.dp))
     if (remoteViewModel.myChoice != null) {
-        Text("Réponse envoyée. En attente de l'adversaire…")
+        Text("Réponse envoyée. En attente de l'adversaire…", textAlign = TextAlign.Center)
         return
     }
 
