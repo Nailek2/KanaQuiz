@@ -16,6 +16,7 @@ captures/
 .cxx/
 *.aab
 *.apk
+!apk/KanaQuiz.apk
 output-metadata.json
 
 # IntelliJ
