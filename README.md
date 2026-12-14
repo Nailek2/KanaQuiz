@@ -2,7 +2,7 @@
 
 Application Android pour apprendre le japonais : parcourir les hiragana, les katakana et les kanji, s'entraîner avec des quiz, suivre sa progression et défier un autre joueur, sur le même téléphone ou en ligne.
 
-Projet réalisé en binôme pour le cours d'Android de l'ENSSAT par Kélian Hamard (`khamard`) et Steven Gourmel (`sgourmel`).
+Projet réalisé en binôme pour le cours d'Android de l'ENSSAT par Kélian Hamard et Steven Gourmelon.
 
 ## Répartition du travail : humain / IA
 
