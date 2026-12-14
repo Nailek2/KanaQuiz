@@ -1,121 +1,121 @@
 # KanaQuiz
 
-Android app to learn Japanese: browse the hiragana, katakana and kanji, practise with quizzes, follow your progress and challenge another player, on the same phone or online.
+Application Android pour apprendre le japonais : parcourir les hiragana, les katakana et les kanji, s'entraîner avec des quiz, suivre sa progression et défier un autre joueur, sur le même téléphone ou en ligne.
 
-Project made as a pair for the Android course at ENSSAT by Kélian Hamard (`khamard`) and Steven Gourmel (`sgourmel`).
+Projet réalisé en binôme pour le cours d'Android de l'ENSSAT par Kélian Hamard (`khamard`) et Steven Gourmel (`sgourmel`).
 
-## Work split: human / AI
+## Répartition du travail : humain / IA
 
-| Done by hand | Done with AI |
+| Fait à la main | Fait avec l'IA |
 |:---:|:---:|
 | **30 %** | **70 %** |
 
-## Download the APK
+## Télécharger l'APK
 
-A ready-to-install APK is in the repository: [`apk/KanaQuiz.apk`](apk/KanaQuiz.apk).
+L'APK signé, prêt à installer, est généré dans [`app/release/app-release.apk`](app/release/app-release.apk).
 
-To install it on a phone (Android 7.0 / API 24 or later):
+Pour l'installer sur un téléphone (Android 7.0 / API 24 ou plus récent) :
 
-1. Copy `KanaQuiz.apk` to the phone (or download it from GitHub on the phone).
-2. Open it and allow the installation of apps from unknown sources when Android asks.
-3. Or, with the phone plugged in and USB debugging enabled: `adb install -r apk/KanaQuiz.apk`
+1. Copier `app-release.apk` sur le téléphone (ou le télécharger depuis GitHub sur le téléphone).
+2. L'ouvrir et autoriser l'installation d'applications de sources inconnues quand Android le demande.
+3. Ou, avec le téléphone branché et le débogage USB activé : `adb install -r app/release/app-release.apk`
 
-## Features
+## Fonctionnalités
 
-- **Learn the characters**: browse hiragana, katakana and kanji card by card, with their romaji, readings and meanings, and listen to them with the Japanese text to speech (pressing *Écouter* again alternates normal and slow speed).
-- **Quiz**: 10 multiple-choice questions (4 answers each), with the settings chosen before starting:
-  - script: hiragana, katakana or kanji;
-  - question type: character → romaji, romaji → character (kana), character → meaning, meaning → character, character → reading, reading → character (kanji);
-  - kanji grade: 1 to 6 (kyōiku), 8 (rest of the jōyō), 9 (jinmeiyō);
-  - optional help (line of the kana, reading or meaning of the kanji) and optional *Listen* button.
-- **Grade and progress**: every result is saved in a Room database; the user grade is the average score of the last 10 quizzes, shown on the home screen with a progress chart.
-- **Local battle**: two players face each other on the same phone; the next question comes when both have answered.
-- **Online battle**: play against a player on another phone through the course's Socket.IO server: create a room (with grade and question type) or join one from the list.
+- **Apprendre les caractères** : parcourir les hiragana, les katakana et les kanji carte par carte, avec leur romaji, leurs prononciations et leurs sens, et les écouter avec la synthèse vocale japonaise (appuyer de nouveau sur *Écouter* alterne la vitesse normale et la vitesse lente).
+- **Quiz** : 10 questions à choix multiples (4 réponses chacune), avec les paramètres choisis avant de commencer :
+  - écriture : hiragana, katakana ou kanji ;
+  - type de question : caractère → romaji, romaji → caractère (kana), caractère → sens, sens → caractère, caractère → prononciation, prononciation → caractère (kanji) ;
+  - grade des kanji : 1 à 6 (kyōiku), 8 (reste des jōyō), 9 (jinmeiyō) ;
+  - aide facultative (ligne du kana, prononciation ou sens du kanji) et bouton *Écouter* facultatif.
+- **Grade et progression** : chaque résultat est enregistré dans une base de données Room ; le grade de l'utilisateur est la moyenne des scores de ses 10 derniers quiz, affichée sur l'écran d'accueil avec un graphique de progression.
+- **Battle locale** : deux joueurs face à face sur le même téléphone ; la question suivante arrive quand les deux ont répondu.
+- **Battle en ligne** : jouer contre un joueur sur un autre téléphone grâce au serveur Socket.IO du cours : créer une room (avec le grade et le type de question) ou en rejoindre une depuis la liste.
 
 ## Documentation
 
 ### Architecture
 
-Single-activity app written in **Kotlin** with **Jetpack Compose** (Material 3) and **Navigation Compose**. The code is in `app/src/main/java/fr/enssat/kanaquiz/khamard/sgourmel/`:
+Application à une seule activité, écrite en **Kotlin** avec **Jetpack Compose** (Material 3) et **Navigation Compose**. Le code se trouve dans `app/src/main/java/fr/enssat/kanaquiz/khamard/sgourmel/` :
 
-| Package | Content |
+| Package | Contenu |
 |---|---|
-| `data/` | Models (`Kana`, `Kanji`, `JapaneseCharacter`), JSON parsing (`CharacterParser`), loading (`CharacterRepository`), Room database (`KanaQuizDatabase`, `QuizResult`, `QuizResultDao`) |
-| `quiz/` | Quiz model and settings (`Quiz`), random quiz generation (`QuizGenerator`), grade computation (`GradeCalculator`) |
-| `tts/` | `JapaneseSpeaker`: wrapper around Android's `TextToSpeech` in Japanese |
-| `battle/` | `BattleServer` (login + Socket.IO connection) and `BattleProtocol` (JSON messages of the battle protocol) |
-| `ui/` | Screens and ViewModels: `HomeScreen`, `KanaQuizScreen` (browse), `QuizSettingsScreen`, `QuizScreen` / `QuizViewModel`, `ProgressScreen`, `BattleScreen` / `BattleViewModel`, `RemoteBattleScreen` / `RemoteBattleViewModel`; navigation in `KanaQuizApp` |
+| `data/` | Modèles (`Kana`, `Kanji`, `JapaneseCharacter`), lecture du JSON (`CharacterParser`), chargement (`CharacterRepository`), base de données Room (`KanaQuizDatabase`, `QuizResult`, `QuizResultDao`) |
+| `quiz/` | Modèle et paramètres du quiz (`Quiz`), génération aléatoire des quiz (`QuizGenerator`), calcul du grade (`GradeCalculator`) |
+| `tts/` | `JapaneseSpeaker` : surcouche du `TextToSpeech` d'Android en japonais |
+| `battle/` | `BattleServer` (connexion + liaison Socket.IO) et `BattleProtocol` (messages JSON du protocole de battle) |
+| `ui/` | Écrans et ViewModels : `HomeScreen`, `KanaQuizScreen` (parcours), `QuizSettingsScreen`, `QuizScreen` / `QuizViewModel`, `ProgressScreen`, `BattleScreen` / `BattleViewModel`, `RemoteBattleScreen` / `RemoteBattleViewModel` ; navigation dans `KanaQuizApp` |
 
-### Data
+### Données
 
-- **Kana**: bundled with the app in `app/src/main/res/raw/kana_data.json`.
-- **Kanji**: downloaded once from [davidluzgouveia/kanji-data](https://github.com/davidluzgouveia/kanji-data), then kept in a cache file in the app's internal storage (`kanji_cache.json`). An Internet connection is needed the first time kanji are opened.
-- **Results**: table `quiz_results` of the Room database `kanaquiz_database` (date, script, question type, grade, help, right answers).
+- **Kana** : fournis avec l'application dans `app/src/main/res/raw/kana_data.json`.
+- **Kanji** : téléchargés une seule fois depuis [davidluzgouveia/kanji-data](https://github.com/davidluzgouveia/kanji-data), puis gardés dans un fichier de cache dans le stockage interne de l'application (`kanji_cache.json`). Une connexion Internet est nécessaire la première fois qu'on ouvre les kanji.
+- **Résultats** : table `quiz_results` de la base Room `kanaquiz_database` (date, écriture, type de question, grade, aide, bonnes réponses).
 
-### Grade computation
+### Calcul du grade
 
-- Score of a quiz = quiz grade × (right answers / questions), × 0.8 if help was enabled. Kana quizzes are grade 1.
-- User grade = average score of the last 10 quizzes (sliding window), so it follows the current level of the user.
+- Score d'un quiz = grade du quiz × (bonnes réponses / questions), × 0,8 si l'aide était activée. Les quiz de kana sont de grade 1.
+- Grade de l'utilisateur = moyenne des scores des 10 derniers quiz (fenêtre glissante) ; il suit donc le niveau actuel de l'utilisateur.
 
-### Online battle
+### Battle en ligne
 
-- The app logs in to the server (`POST /auth/login`) with its application id and a `clientSecret`, then opens a Socket.IO connection with the received token.
-- Messages follow the battle protocol of the course (`join`, `joinACK`, `ready`, `start_game`, `send_question`, `submit_answer`, `end_question`, `end_game`, `leave`). The player who created the room is the host: he generates the questions and counts the points.
-- Messages are sent at least 300 ms apart, because the server rejects messages sent too fast.
+- L'application se connecte au serveur (`POST /auth/login`) avec son identifiant d'application et un `clientSecret`, puis ouvre une connexion Socket.IO avec le jeton reçu.
+- Les messages suivent le protocole de battle du cours (`join`, `joinACK`, `ready`, `start_game`, `send_question`, `submit_answer`, `end_question`, `end_game`, `leave`). Le joueur qui a créé la room est le host : il génère les questions et compte les points.
+- Les messages sont envoyés à au moins 300 ms d'intervalle, car le serveur refuse les messages envoyés trop vite.
 
-### Main libraries
+### Principales bibliothèques
 
-AndroidX Core, Lifecycle / ViewModel, Activity Compose, Compose BOM + Material 3, Navigation Compose, Room (with KSP), Socket.IO client. Versions are in `gradle/libs.versions.toml`.
+AndroidX Core, Lifecycle / ViewModel, Activity Compose, Compose BOM + Material 3, Navigation Compose, Room (avec KSP), client Socket.IO. Les versions sont dans `gradle/libs.versions.toml`.
 
-## Build and run
+## Compiler et lancer
 
-### Requirements
+### Prérequis
 
-- A recent **Android Studio** (the project uses AGP 9.4, Gradle 9.6 and `compileSdk` 37, installed through the SDK Manager).
-- A JDK: Gradle downloads the one it needs (toolchain) on the first build.
-- An Android phone or emulator running **Android 7.0 (API 24)** or later, with a **Japanese text-to-speech voice** installed for the *Listen* buttons (the app offers to install it).
+- Un **Android Studio** récent (le projet utilise AGP 9.4, Gradle 9.6 et `compileSdk` 37, à installer avec le SDK Manager).
+- Un JDK : Gradle télécharge celui dont il a besoin (toolchain) à la première compilation.
+- Un téléphone ou un émulateur Android sous **Android 7.0 (API 24)** ou plus récent, avec une **voix japonaise de synthèse vocale** installée pour les boutons *Écouter* (l'application propose de l'installer).
 
 ### Configuration
 
-`local.properties` (at the root of the project, not in git) must contain the SDK path, which Android Studio writes itself, and the secret of the battle server:
+`local.properties` (à la racine du projet, hors de git) doit contenir le chemin du SDK, qu'Android Studio écrit lui-même, et le secret du serveur de battle :
 
 ```properties
-sdk.dir=C\:\\Users\\<you>\\AppData\\Local\\Android\\Sdk
-battle.clientSecret=<clientSecret of the battle server>
+sdk.dir=C\:\\Users\\<vous>\\AppData\\Local\\Android\\Sdk
+battle.clientSecret=<clientSecret du serveur de battle>
 ```
 
-Without `battle.clientSecret` the app builds and works, but the online battle cannot connect.
+Sans `battle.clientSecret`, l'application compile et fonctionne, mais la battle en ligne ne peut pas se connecter.
 
-### With Android Studio
+### Avec Android Studio
 
-1. *File → Open* and select the `KanaQuiz` folder, then wait for the Gradle sync.
-2. Choose a device (phone with USB debugging, or an emulator) and press **Run ▶** (configuration `app`).
+1. *File → Open* et sélectionner le dossier `KanaQuiz`, puis attendre la synchronisation Gradle.
+2. Choisir un appareil (téléphone avec le débogage USB, ou émulateur) et appuyer sur **Run ▶** (configuration `app`).
 
-### From the command line
+### En ligne de commande
 
-On Windows use `gradlew.bat`, on Linux / macOS `./gradlew`:
+Sous Windows, utiliser `gradlew.bat` ; sous Linux / macOS, `./gradlew` :
 
 ```bash
-# Build the debug APK -> app/build/outputs/apk/debug/app-debug.apk
+# Compiler l'APK de debug -> app/build/outputs/apk/debug/app-debug.apk
 ./gradlew assembleDebug
 
-# Build and install it on the plugged-in device
+# Le compiler et l'installer sur l'appareil branché
 ./gradlew installDebug
 
-# Unit tests
+# Tests unitaires
 ./gradlew test
 
-# Instrumented tests (needs a device or an emulator)
+# Tests instrumentés (il faut un appareil ou un émulateur)
 ./gradlew connectedAndroidTest
 ```
 
-`FakeResultsTest` writes fake quiz results in the database to check the grade and the progress chart; run `CleanFakeResultsTest` to delete them.
+`FakeResultsTest` écrit de faux résultats de quiz dans la base de données pour vérifier le grade et le graphique de progression ; lancer `CleanFakeResultsTest` pour les supprimer.
 
-### Update the APK of the repository
+### Générer l'APK signé
 
-The release build is optimized with R8 and must be signed:
+La version release est optimisée avec R8 et doit être signée :
 
-1. *Build → Generate Signed App Bundle or APK… → APK*, choose (or create) a keystore, variant `release`. Never commit the keystore.
-2. Copy `app/release/app-release.apk` to `apk/KanaQuiz.apk`.
+1. *Build → Generate Signed App Bundle or APK… → APK*, choisir (ou créer) un keystore, variante `release`. Ne jamais commiter le keystore.
+2. L'APK signé est généré dans `app/release/app-release.apk`.
 
-For a quick test, the debug APK (`./gradlew assembleDebug`) can be copied instead: it is signed with the debug key.
+Pour un test rapide, on peut utiliser à la place l'APK de debug (`./gradlew assembleDebug`) : il est signé avec la clé de debug.
